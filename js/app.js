@@ -29,8 +29,35 @@ const dens = new Float32Array(SIZE), dens0 = new Float32Array(SIZE);
 const p = new Float32Array(SIZE),  div = new Float32Array(SIZE);
 const solid = new Uint8Array(SIZE);     // 1 = celda de obstáculo
 
-const params = { visc: 0.0002, inflow: 3, diss: 0.004, dt: 0.5 };
-const ui = { view: 'dens', tool: 'inject', paused: false };
+const params = { visc: 0.0002, inflow: 3, diss: 0.004, dt: 0.35, gain: 1.5 };  // gain = solo visual
+const ui = { view: 'dens', tool: 'inject', paused: false, glow: true, palette: null };
+
+// ---- Paletas de color: afectan SOLO a la visualización, nunca a la física ----
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
+const mono = acc => { const a = hex(acc), k = [5, 5, 8]; return [k, mix(k, a, 0.4), a, mix(a, [255, 255, 255], 0.35)]; };
+const PALETTES = [
+  { id: 'cian',    name: 'Neón cian',      line: '#00f3ff', stops: mono('#00f3ff'), div: ['#ff2bd6', '#00f3ff'] },
+  { id: 'verde',   name: 'Verde cuántico', line: '#39ff88', stops: mono('#39ff88'), div: ['#ff2bd6', '#39ff88'] },
+  { id: 'magenta', name: 'Magenta',        line: '#ff2bd6', stops: mono('#ff2bd6'), div: ['#ffd400', '#ff2bd6'] },
+  { id: 'ambar',   name: 'Ámbar',          line: '#ffb000', stops: mono('#ffb000'), div: ['#00a2ff', '#ffb000'] },
+  { id: 'hielo',   name: 'Hielo',          line: '#cfe8ff', stops: mono('#9fd0ff'), div: ['#ff8a3d', '#9fd0ff'] },
+  // Aproximaciones por 5-6 puntos de Viridis e Inferno (aptas para daltonismo)
+  { id: 'viridis', name: 'Viridis (daltonismo)', line: '#b4de2c',
+    stops: ['#440154', '#3e4a89', '#26828e', '#35b779', '#fde725'].map(hex), div: ['#ff8a3d', '#3e8bff'] },
+  { id: 'inferno', name: 'Inferno (calor)', line: '#fca50a',
+    stops: ['#000004', '#420a68', '#932667', '#dd513a', '#fca50a', '#fcffa4'].map(hex), div: ['#fcffa4', '#3e8bff'] },
+];
+function buildLUT(stops) {                              // tabla de 256 colores interpolados
+  const lut = new Uint8ClampedArray(256 * 3);
+  for (let k = 0; k < 256; k++) {
+    const x = k / 255 * (stops.length - 1), i = Math.min(stops.length - 2, x | 0);
+    lut.set(mix(stops[i], stops[i + 1], x - i), k * 3);
+  }
+  return lut;
+}
+PALETTES.forEach(p => { p.lut = buildLUT(p.stops); p.divRGB = p.div.map(hex); });
+ui.palette = PALETTES[0];
 
 // ---- Condiciones de contorno de la caja ----
 // b=1: componente u · b=2: componente v · b=0: escalar · b=3: presión
@@ -174,14 +201,14 @@ const maskCv = document.createElement('canvas'); maskCv.width = NX; maskCv.heigh
 const mctx = maskCv.getContext('2d'), mimg = mctx.createImageData(NX, NY);
 
 function drawField(mode) {
-  const d = img.data;
+  const d = img.data, lut = ui.palette.lut;
   for (let j = 1; j <= NY; j++) for (let i = 1; i <= NX; i++) {
     const c = IX(i, j), o = ((j - 1) * NX + (i - 1)) * 4;
     let r = 0, g = 0, b = 0;
-    if (mode === 'dens') { const t = Math.min(1, dens[c]); r = t * t * 140; g = t * 243; b = Math.min(255, t * 255 + 8); }
+    if (mode === 'dens') { const k = ((Math.min(1, dens[c] * params.gain) * 255) | 0) * 3; r = lut[k]; g = lut[k + 1]; b = lut[k + 2]; }
     else { // vorticidad ω = ∂v/∂x - ∂u/∂y: magenta (+) / cian (-)
       const w = ((v[c + 1] - v[c - 1]) - (u[c + W] - u[c - W])) * 0.5, t = Math.min(1, Math.abs(w) * 1.2);
-      if (w > 0) { r = 255 * t; b = 200 * t; } else { g = 243 * t; b = 255 * t; }
+      const col = ui.palette.divRGB[w > 0 ? 0 : 1]; r = col[0] * t; g = col[1] * t; b = col[2] * t;
     }
     d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255;
   }
@@ -189,7 +216,7 @@ function drawField(mode) {
   ctx.imageSmoothingEnabled = true; ctx.drawImage(fieldCv, 0, 0, cv.width, cv.height);
 }
 function drawVectors() {
-  ctx.lineWidth = 1; ctx.strokeStyle = '#00f3ff'; ctx.beginPath();
+  ctx.lineWidth = 1; ctx.strokeStyle = ui.palette.line; ctx.beginPath();
   for (let j = 2; j <= NY; j += 4) for (let i = 2; i <= NX; i += 4) {
     const c = IX(i, j), x = (i - 0.5) * SCALE, y = (j - 0.5) * SCALE;
     ctx.moveTo(x, y); ctx.lineTo(x + u[c] * SCALE * 1.5, y + v[c] * SCALE * 1.5);
@@ -197,8 +224,8 @@ function drawVectors() {
   ctx.stroke();
 }
 function drawStreamlines() {                            // trazas integradas sobre el campo (u,v)
-  ctx.shadowBlur = 12; ctx.shadowColor = '#00f3ff';     // ← brillo neón SOLO aquí
-  ctx.strokeStyle = '#00f3ff'; ctx.lineWidth = 1.5; ctx.lineJoin = 'round';
+  ctx.shadowBlur = ui.glow ? 12 : 0; ctx.shadowColor = ui.palette.line;   // ← brillo neón SOLO aquí (desactivable)
+  ctx.strokeStyle = ui.palette.line; ctx.lineWidth = 1.5; ctx.lineJoin = 'round';
   const N = 28;
   for (let s = 0; s < N; s++) {
     let x = 1.5, y = (s + 0.5) * NY / N + 1;
@@ -236,10 +263,19 @@ function render() {
   ctx.fillText(`${fps} FPS · ${NX}x${NY} · ${ui.view}`, 8, 16);
 }
 
+// ---- Barra de estado: magnitudes que ayudan a interpretar la simulación ----
+const statusEl = document.getElementById('status');
+function updateStatus() {
+  let m = 0; for (let k = 0; k < SIZE; k++) { const q = u[k] * u[k] + v[k] * v[k]; if (q > m) m = q; }
+  const D = 12;                                         // diámetro del cilindro inicial, en celdas
+  const re = params.visc > 0 ? (params.inflow * D / params.visc).toExponential(1) : '∞ (ν=0)';
+  statusEl.textContent = `Re nominal (D=${D} celdas): ${re} · U·Δt = ${(params.inflow * params.dt).toFixed(2)} celdas/paso · |u|máx·Δt = ${(Math.sqrt(m) * params.dt).toFixed(2)} celdas/paso`;
+}
+
 // ---- Controles y bucle principal ----
 document.querySelectorAll('input[data-p]').forEach(el => {
   const out = el.parentElement.querySelector('output');
-  const upd = () => { params[el.dataset.p] = +el.value; out.textContent = el.value; };
+  const upd = () => { params[el.dataset.p] = +el.value; out.textContent = el.value; updateStatus(); };
   el.addEventListener('input', upd); upd();
 });
 document.querySelectorAll('input[name=view]').forEach(el => el.onchange = () => ui.view = el.value);
@@ -250,7 +286,47 @@ document.getElementById('reset').onclick = reset;
 function loop(now) {
   if (!ui.paused) step();
   render();
-  frames++; if (now - t0 >= 1000) { fps = frames; frames = 0; t0 = now; }
+  frames++; if (now - t0 >= 1000) { fps = frames; frames = 0; t0 = now; updateStatus(); }
   requestAnimationFrame(loop);
 }
+// ---- Paleta, brillo, panel plegable ----
+const palSel = document.getElementById('palette');
+PALETTES.forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = p.name; palSel.appendChild(o); });
+palSel.onchange = () => { ui.palette = PALETTES.find(p => p.id === palSel.value) || PALETTES[0]; };
+document.getElementById('glow').onchange = e => { ui.glow = e.target.checked; };
+function togglePanel() { document.body.classList.toggle('panel-off'); }
+document.getElementById('toggle-panel').onclick = togglePanel;
+document.addEventListener('keydown', e => {             // tecla P: mostrar/ocultar el panel
+  const ty = e.target.type || '';
+  if ((e.key === 'p' || e.key === 'P') && e.target.tagName !== 'SELECT' && ty !== 'text' && ty !== 'number') togglePanel();
+});
+
+// ---- Exportación: imagen, datos del campo y configuración (para clase, informes o análisis) ----
+function download(name, blob) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+function snapshotConfig() {
+  return { app: 'navier-stokes-lab', grid: { nx: NX, ny: NY }, params: { ...params },
+    view: ui.view, palette: ui.palette.id, glow: ui.glow,
+    units: 'adimensional: longitud en celdas, tiempo en pasos de simulación' };
+}
+document.getElementById('exp-png').onclick = () => { render(); cv.toBlob(b => download(`navier-stokes-lab-${stamp()}.png`, b)); };
+document.getElementById('exp-json').onclick = () =>
+  download(`navier-stokes-lab-config-${stamp()}.json`, new Blob([JSON.stringify(snapshotConfig(), null, 2)], { type: 'application/json' }));
+document.getElementById('exp-csv').onclick = () => {
+  const cfg = snapshotConfig(), rows = [
+    '# navier-stokes-lab: instantánea del campo (unidades adimensionales: celdas y pasos de tiempo)',
+    '# config: ' + JSON.stringify(cfg.params) + ' · rejilla ' + NX + 'x' + NY,
+    '# u,v = velocidad (celdas por unidad de tiempo); p = presión de la última proyección (relativa, no calibrada);',
+    '# dens = humo trazador pasivo (0..1, no es una magnitud física); solid = 1 si la celda es obstáculo',
+    'i,j,u,v,p,dens,solid'];
+  for (let j = 1; j <= NY; j++) for (let i = 1; i <= NX; i++) {
+    const c = IX(i, j);
+    rows.push([i, j, u[c].toFixed(5), v[c].toFixed(5), p[c].toFixed(5), dens[c].toFixed(5), solid[c]].join(','));
+  }
+  download(`navier-stokes-lab-campo-${stamp()}.csv`, new Blob([rows.join('\n')], { type: 'text/csv' }));
+};
+
 reset(); requestAnimationFrame(loop);

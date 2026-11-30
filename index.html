@@ -11,33 +11,86 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-<header><h1>TÚNEL DE VIENTO 2D</h1><span>Navier-Stokes incompresible · Stam · 0-deps</span><em class="lema">«Tecnósfera al servicio de la Biósfera.»</em></header>
-<main>
-  <canvas id="cv" width="1024" height="512"></canvas>
-  <aside>
-    <section>
-      <h2>Física</h2>
+<div class="lema-top">«Tecnósfera al servicio de la Biósfera.» — «La Paz Es El Camino.»</div>
+<header>
+  <h1>TÚNEL DE VIENTO 2D</h1><span>Navier-Stokes incompresible · Stam · 0-deps</span>
+  <button id="toggle-panel" title="Mostrar/ocultar panel (tecla P)">panel (P)</button>
+</header>
+<main class="layout">
+  <aside id="panel" aria-label="Panel de control">
+    <details open><summary>Física</summary>
       <label>Viscosidad <output></output><input type="range" data-p="visc" min="0" max="0.01" step="0.0001" value="0.0002"></label>
-      <label>Flujo de entrada <output></output><input type="range" data-p="inflow" min="0" max="6" step="0.1" value="3"></label>
-      <label>Disipación densidad <output></output><input type="range" data-p="diss" min="0" max="0.05" step="0.001" value="0.004"></label>
-      <label>Paso de tiempo dt <output></output><input type="range" data-p="dt" min="0.1" max="1" step="0.05" value="0.5"></label>
-    </section>
-    <section>
-      <h2>Visualización</h2>
-      <label><input type="radio" name="view" value="dens" checked> densidad</label>
+      <label>Flujo de entrada U <output></output><input type="range" data-p="inflow" min="0" max="6" step="0.1" value="3"></label>
+      <label>Disipación del humo <output></output><input type="range" data-p="diss" min="0" max="0.05" step="0.001" value="0.004"></label>
+      <label>Paso de tiempo Δt <output></output><input type="range" data-p="dt" min="0.1" max="1" step="0.05" value="0.35"></label>
+    </details>
+    <details open><summary>Visualización</summary>
+      <label><input type="radio" name="view" value="dens" checked> densidad (humo)</label>
       <label><input type="radio" name="view" value="vort"> vorticidad</label>
       <label><input type="radio" name="view" value="vec"> vectores</label>
-      <label><input type="radio" name="view" value="stream"> líneas de corriente (neón)</label>
-    </section>
-    <section>
-      <h2>Ratón</h2>
-      <label><input type="radio" name="tool" value="inject" checked> inyectar fuerza + densidad</label>
+      <label><input type="radio" name="view" value="stream"> líneas de corriente</label>
+      <label>Paleta de color <select id="palette"></select></label>
+      <label>Ganancia visual (no es física) <output></output><input type="range" data-p="gain" min="0.5" max="4" step="0.1" value="1.5"></label>
+      <label><input type="checkbox" id="glow" checked> brillo neón en líneas de corriente</label>
+    </details>
+    <details open><summary>Ratón</summary>
+      <label><input type="radio" name="tool" value="inject" checked> inyectar fuerza + humo</label>
       <label><input type="radio" name="tool" value="paint"> pintar obstáculo</label>
       <label><input type="radio" name="tool" value="erase"> borrar obstáculo</label>
+    </details>
+    <details open><summary>Simulación</summary>
       <div class="btns"><button id="pause">pausa</button><button id="reset">reiniciar</button></div>
-    </section>
+    </details>
+    <details><summary>Exportar</summary>
+      <div class="btns col">
+        <button id="exp-png">imagen (PNG)</button>
+        <button id="exp-csv">datos del campo (CSV)</button>
+        <button id="exp-json">configuración (JSON)</button>
+      </div>
+    </details>
   </aside>
+  <section class="stage">
+    <canvas id="cv" width="1024" height="512" aria-label="Simulación del túnel de viento"></canvas>
+    <div id="status" class="status" role="status"></div>
+  </section>
 </main>
+<section class="notes" aria-label="Notas didácticas">
+  <h2>Notas didácticas</h2>
+  <details><summary>¿Qué estás viendo?</summary>
+    <p>Un túnel de viento digital en 2D: el aire entra por la izquierda y se encuentra con un obstáculo (un cilindro, visto de lado). El <b>humo</b> es un trazador que se mueve con el fluido pero no lo cambia; la <b>vorticidad</b> mide cuánto gira el fluido en cada punto (dos colores = dos sentidos de giro); las <b>líneas de corriente</b> son las trayectorias instantáneas del flujo. El cursor funciona como un objeto que empuja el fluido.</p>
+  </details>
+  <details><summary>Las ecuaciones (nivel universitario)</summary>
+    <pre class="eq">Navier–Stokes incompresible (2D):
+  ∂u/∂t + (u·∇)u = −(1/ρ)∇p + ν∇²u + f
+  ∇·u = 0                    (conservación de la masa)
+
+Reynolds:  Re = U·D / ν</pre>
+    <p>u = (u, v) es la velocidad, p la presión, ρ la densidad, ν la viscosidad cinemática, f las fuerzas externas, U la velocidad de entrada y D el diámetro del obstáculo.</p>
+  </details>
+  <details><summary>Cómo se resuelve: las 4 fases del bucle</summary>
+    <pre class="eq">1) addInflow : impone u = U en la entrada          (fuerza f / condición de contorno)
+2) diffuse   : (I − νΔt∇²) u₁ = uⁿ                 (implícito, Gauss–Seidel, 20 iteraciones)
+3) advect    : u₂(x) = u₁(x − Δt·u₁(x))            (semi-lagrangiano, interpolación bilineal)
+4) project   : ∇²p = ∇·u₂ ;  uⁿ⁺¹ = u₂ − ∇p       (Helmholtz–Hodge, 40 iteraciones)</pre>
+    <p>La proyección es la que hace que ∇·u = 0: sin ella el fluido «crearía» o «destruiría» masa. Las celdas de obstáculo tienen velocidad 0 (no-deslizamiento). Método de Jos Stam, <i>Stable Fluids</i> (1999).</p>
+  </details>
+  <details><summary>Número de Reynolds: qué significa aquí</summary>
+    <p>Re = U·D/ν compara la inercia con la viscosidad: con Re bajo el flujo es ordenado; al subirlo aparecen estelas con vórtices. La barra de estado muestra el <b>Re nominal</b>, calculado con tus sliders. <b>No es el Re efectivo</b>: el esquema semi-lagrangiano añade viscosidad numérica que este simulador todavía no mide, así que el Re real es menor.</p>
+  </details>
+  <details><summary>Límites del modelo (honestidad científica)</summary>
+    <p>Es un modelo 2D incompresible en una rejilla gruesa (128×64) con obstáculos en escalera; no hay turbulencia 3D. La zona de entrada se fuerza a velocidad U y el obstáculo ocupa ≈19 % del alto del dominio, lo que condiciona la estela. Medición interna del 30-11-2026 (sin navegador, semilla fija): con Δt = 0,5 y U = 3 no se observó desprendimiento sostenido de vórtices junto al cilindro; con U·Δt ≈ 1 una oscilación transversal crece aguas abajo y, cerca del borde derecho, puede mezclarse con efectos de la condición de salida. Aún no está validado contra soluciones analíticas ni benchmarks.</p>
+  </details>
+  <details><summary>Tres experimentos para clase</summary>
+    <ol>
+      <li>Sube el flujo de entrada de 1 a 5 y cambia entre humo y vorticidad. ¿Qué cambia en la estela y qué no?</li>
+      <li>Pinta un obstáculo nuevo cerca de la entrada. ¿Dónde se desvía el flujo? ¿Se parece a lo que esperabas?</li>
+      <li>Cambia Δt de 0,1 a 1 manteniendo todo lo demás. ¿Por qué cambia la nitidez del humo si «la física» es la misma? (Pista: el esquema numérico difunde.)</li>
+    </ol>
+  </details>
+  <details><summary>Qué contienen los archivos exportados</summary>
+    <p><b>PNG</b>: la vista actual. <b>CSV</b>: una fila por celda con i, j, u, v, p, dens y solid, y comentarios iniciales (#) con la configuración; las unidades son adimensionales (celdas y pasos de tiempo), la presión es la de la última proyección (relativa, no calibrada) y el humo no es una magnitud física. <b>JSON</b>: parámetros, vista y paleta para repetir el experimento.</p>
+  </details>
+</section>
 <footer>© 2026 Pedro Sordo Martínez · <span class="mp">MagoPredator</span> <span class="sp">SPAIN</span></footer>
 <script src="js/app.js"></script>
 </body>

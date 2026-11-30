@@ -48,9 +48,10 @@ test('index.html referencia solo archivos locales que existen', () => {
   for (const r of refs) assert.ok(fs.existsSync(path.join(root, r)), `no existe ${r}`);
 });
 
-test('lema y firma presentes en la página', () => {
+test('lema completo centrado en la primera línea y firma presentes', () => {
   const html = read('index.html');
-  assert.ok(html.includes('Tecnósfera al servicio de la Biósfera'));
+  assert.ok(html.includes('<div class="lema-top">«Tecnósfera al servicio de la Biósfera.» — «La Paz Es El Camino.»</div>'));
+  assert.ok(html.indexOf('lema-top') < html.indexOf('<header>'), 'el lema va antes de la cabecera');
   assert.ok(html.includes('class="mp">MagoPredator'));
   assert.ok(html.includes('class="sp">SPAIN'));
   assert.ok(html.includes('© 2026 Pedro Sordo Martínez'));

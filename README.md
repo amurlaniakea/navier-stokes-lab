@@ -2,7 +2,7 @@
 
 **Demo:** https://amurlaniakea.github.io/navier-stokes-lab/ · **Licencia:** AGPL-3.0-or-later
 
-> «Tecnósfera al servicio de la Biósfera.»
+> «Tecnósfera al servicio de la Biósfera.» — «La Paz Es El Camino.»
 
 ## Español
 
@@ -11,6 +11,7 @@ Laboratorio didáctico e interactivo de **mecánica de fluidos 2D**: un túnel d
 - Bucle comentado: `addInflow → diffuse → advect → project`.
 - Vistas: densidad, vorticidad, vectores y líneas de corriente con brillo neón.
 - Ratón: inyectar fuerza y humo, pintar o borrar obstáculos.
+- Panel plegable a la izquierda, paletas de color (incluida una apta para daltonismo), notas didácticas con ecuaciones y exportación a PNG, CSV y JSON.
 
 **Ejecutar en local**
 
@@ -28,6 +29,7 @@ Interactive, educational **2D fluid mechanics** lab: a digital wind tunnel that 
 - Commented loop: `addInflow → diffuse → advect → project`.
 - Views: density, vorticity, vectors and neon-glow streamlines.
 - Mouse: inject force and smoke, paint or erase obstacles.
+- Collapsible left panel, colour palettes (including a colour-blind friendly one), didactic notes with equations, and export to PNG, CSV and JSON.
 
 **Run locally:** `python3 -m http.server 8000` then open `http://localhost:8000`; tests with `node --test tests/*.test.js`.
 
@@ -40,6 +42,7 @@ Laboratoire pédagogique et interactif de **mécanique des fluides 2D** : une so
 - Boucle commentée : `addInflow → diffuse → advect → project`.
 - Vues : densité, vorticité, vecteurs et lignes de courant avec lueur néon.
 - Souris : injecter force et fumée, peindre ou effacer des obstacles.
+- Panneau repliable à gauche, palettes de couleurs (dont une adaptée au daltonisme), notes pédagogiques avec équations et export PNG, CSV et JSON.
 
 **Exécuter en local :** `python3 -m http.server 8000` puis ouvrir `http://localhost:8000` ; tests : `node --test tests/*.test.js`.
 
