@@ -1,0 +1,56 @@
+# navier-stokes-lab
+
+**Demo:** https://amurlaniakea.github.io/navier-stokes-lab/ · **Licencia:** AGPL-3.0-or-later
+
+> «Tecnósfera al servicio de la Biósfera.»
+
+## Español
+
+Laboratorio didáctico e interactivo de **mecánica de fluidos 2D**: un túnel de viento digital que resuelve en tiempo real las ecuaciones de Navier-Stokes incompresibles con el método semi-lagrangiano estable de Jos Stam. Cero dependencias: HTML, CSS y JavaScript planos con Canvas 2D.
+
+- Bucle comentado: `addInflow → diffuse → advect → project`.
+- Vistas: densidad, vorticidad, vectores y líneas de corriente con brillo neón.
+- Ratón: inyectar fuerza y humo, pintar o borrar obstáculos.
+
+**Ejecutar en local**
+
+```bash
+python3 -m http.server 8000   # y abre http://localhost:8000
+node --test tests/*.test.js   # pruebas
+```
+
+**Limitaciones (v0.1, honestidad científica):** es un modelo 2D en rejilla gruesa; la advección semi-lagrangiana introduce viscosidad numérica, por lo que el número de Reynolds efectivo es menor que el nominal; todavía no hay validación contra soluciones analíticas ni benchmarks. Se añadirán en próximas versiones.
+
+## English
+
+Interactive, educational **2D fluid mechanics** lab: a digital wind tunnel that solves the incompressible Navier-Stokes equations in real time with Jos Stam's stable semi-Lagrangian method. Zero dependencies: plain HTML, CSS and JavaScript on Canvas 2D.
+
+- Commented loop: `addInflow → diffuse → advect → project`.
+- Views: density, vorticity, vectors and neon-glow streamlines.
+- Mouse: inject force and smoke, paint or erase obstacles.
+
+**Run locally:** `python3 -m http.server 8000` then open `http://localhost:8000`; tests with `node --test tests/*.test.js`.
+
+**Limitations (v0.1):** 2D model on a coarse grid; semi-Lagrangian advection adds numerical viscosity, so the effective Reynolds number is lower than the nominal one; no validation against analytical solutions or benchmarks yet.
+
+## Français
+
+Laboratoire pédagogique et interactif de **mécanique des fluides 2D** : une soufflerie numérique qui résout en temps réel les équations de Navier-Stokes incompressibles avec la méthode semi-lagrangienne stable de Jos Stam. Zéro dépendance : HTML, CSS et JavaScript purs sur Canvas 2D.
+
+- Boucle commentée : `addInflow → diffuse → advect → project`.
+- Vues : densité, vorticité, vecteurs et lignes de courant avec lueur néon.
+- Souris : injecter force et fumée, peindre ou effacer des obstacles.
+
+**Exécuter en local :** `python3 -m http.server 8000` puis ouvrir `http://localhost:8000` ; tests : `node --test tests/*.test.js`.
+
+**Limites (v0.1) :** modèle 2D sur grille grossière ; l'advection semi-lagrangienne ajoute de la viscosité numérique, donc le Reynolds effectif est inférieur au Reynolds nominal ; pas encore de validation contre des solutions analytiques ou des benchmarks.
+
+## Cómo citar
+
+Consulta `CITATION.cff` (GitHub muestra el botón «Cite this repository»). El DOI de Zenodo se añadirá tras la primera release.
+
+## Licencia
+
+AGPL-3.0-or-later. Texto completo en `LICENSE`.
+
+© 2026 Pedro Sordo Martínez

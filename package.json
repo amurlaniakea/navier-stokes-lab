@@ -1,0 +1,11 @@
+{
+  "name": "navier-stokes-lab",
+  "version": "0.1.0",
+  "description": "Laboratorio didáctico 0-deps de Navier-Stokes 2D: túnel de viento digital y vórtices de Von Kármán",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "author": "Pedro Sordo Martínez <amurlaniakea@gmail.com>",
+  "repository": { "type": "git", "url": "git+https://github.com/amurlaniakea/navier-stokes-lab.git" },
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test tests/*.test.js" }
+}

@@ -1,3 +1,7 @@
+/*
+SPDX-FileCopyrightText: 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com>
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/
 :root{--bg:#050505;--panel:#0a0a0c;--line:#1c2128;--fg:#b8c4cc;--neon:#00f3ff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);
@@ -19,3 +23,7 @@ input[type=radio]{accent-color:var(--neon)}
 .btns{display:flex;gap:8px;margin-top:8px}
 button{flex:1;background:none;color:var(--fg);border:1px solid var(--line);padding:6px;font:inherit;cursor:pointer}
 button:hover{border-color:var(--neon);color:var(--neon)}
+header .lema{margin-left:auto;font-style:normal;opacity:.7}
+footer{padding:10px 16px;border-top:1px solid var(--line);background:var(--panel);opacity:.9}
+footer .mp{color:#39ff88}
+footer .sp{color:#ff3b3b}

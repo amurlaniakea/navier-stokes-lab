@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Si usas este software, cítalo con estos metadatos. / If you use this software, please cite it using these metadata."
+title: "navier-stokes-lab"
+abstract: "Laboratorio didáctico y visual 0-deps (HTML/CSS/JS planos) que resuelve numéricamente Navier-Stokes 2D incompresible con el método semi-lagrangiano de Stam: túnel de viento digital y vórtices de Von Kármán."
+type: software
+version: 0.1.0
+authors:
+  - family-names: "Sordo Martínez"
+    given-names: "Pedro"
+    email: "amurlaniakea@gmail.com"
+license: AGPL-3.0-or-later
+repository-code: "https://github.com/amurlaniakea/navier-stokes-lab"
+keywords:
+  - navier-stokes
+  - fluid-dynamics
+  - education
+  - simulation

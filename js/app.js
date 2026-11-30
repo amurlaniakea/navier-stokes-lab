@@ -1,3 +1,7 @@
+/*
+SPDX-FileCopyrightText: 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com>
+SPDX-License-Identifier: AGPL-3.0-or-later
+*/
 /* =====================================================================
  * Túnel de viento 2D — Navier-Stokes incompresible (Jos Stam, "Stable Fluids")
  * 0 dependencias · JS vanilla · Canvas 2D · Float32Array
