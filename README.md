@@ -18,7 +18,10 @@ Laboratorio didáctico e interactivo de **mecánica de fluidos 2D**: un túnel d
 ```bash
 python3 -m http.server 8000   # y abre http://localhost:8000
 node --test tests/*.test.js   # pruebas
+node tools/wake-probe.js      # sonda de estela (herramienta de validación)
 ```
+
+El código usa módulos ES: hace falta servirlo por HTTP (no vale abrir `index.html` con doble clic). El núcleo físico (`js/core/`) no usa DOM y se prueba en Node.
 
 **Limitaciones (v0.1, honestidad científica):** es un modelo 2D en rejilla gruesa; la advección semi-lagrangiana introduce viscosidad numérica, por lo que el número de Reynolds efectivo es menor que el nominal; todavía no hay validación contra soluciones analíticas ni benchmarks. Se añadirán en próximas versiones.
 
@@ -31,7 +34,7 @@ Interactive, educational **2D fluid mechanics** lab: a digital wind tunnel that 
 - Mouse: inject force and smoke, paint or erase obstacles.
 - Collapsible left panel, colour palettes (including a colour-blind friendly one), didactic notes with equations, and export to PNG, CSV and JSON.
 
-**Run locally:** `python3 -m http.server 8000` then open `http://localhost:8000`; tests with `node --test tests/*.test.js`.
+**Run locally:** `python3 -m http.server 8000` then open `http://localhost:8000`; tests with `node --test tests/*.test.js`. The code uses ES modules, so it must be served over HTTP (double-clicking `index.html` will not work); the physics core (`js/core/`) has no DOM and is tested in Node.
 
 **Limitations (v0.1):** 2D model on a coarse grid; semi-Lagrangian advection adds numerical viscosity, so the effective Reynolds number is lower than the nominal one; no validation against analytical solutions or benchmarks yet.
 
@@ -44,7 +47,7 @@ Laboratoire pédagogique et interactif de **mécanique des fluides 2D** : une so
 - Souris : injecter force et fumée, peindre ou effacer des obstacles.
 - Panneau repliable à gauche, palettes de couleurs (dont une adaptée au daltonisme), notes pédagogiques avec équations et export PNG, CSV et JSON.
 
-**Exécuter en local :** `python3 -m http.server 8000` puis ouvrir `http://localhost:8000` ; tests : `node --test tests/*.test.js`.
+**Exécuter en local :** `python3 -m http.server 8000` puis ouvrir `http://localhost:8000` ; tests : `node --test tests/*.test.js`. Le code utilise des modules ES : il faut le servir en HTTP (un double-clic sur `index.html` ne marche pas) ; le noyau physique (`js/core/`) n'utilise pas le DOM et est testé sous Node.
 
 **Limites (v0.1) :** modèle 2D sur grille grossière ; l'advection semi-lagrangienne ajoute de la viscosité numérique, donc le Reynolds effectif est inférieur au Reynolds nominal ; pas encore de validation contre des solutions analytiques ou des benchmarks.
 

@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-'use strict';
 // Pruebas de higiene del repo: licencia, cabeceras SPDX, firma, referencias y sintaxis JS.
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
-const root = path.join(__dirname, '..');
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 
 function walk(dir) {
@@ -41,11 +41,12 @@ test('CITATION.cff: autor con tilde y licencia correcta', () => {
   assert.ok(!c.includes("{\\'i}"), 'apellido en UTF-8, no en escape BibTeX');
 });
 
-test('index.html referencia solo archivos locales que existen', () => {
+test('index.html referencia solo archivos locales que existen y carga app.js como módulo', () => {
   const html = read('index.html');
   const refs = [...html.matchAll(/(?:href|src)="([^"#:]+)"/g)].map((m) => m[1]);
   assert.ok(refs.length >= 2, 'debe enlazar CSS y JS');
   for (const r of refs) assert.ok(fs.existsSync(path.join(root, r)), `no existe ${r}`);
+  assert.ok(html.includes('<script type="module" src="js/app.js"></script>'));
 });
 
 test('lema completo centrado en la primera línea y firma presentes', () => {
@@ -57,8 +58,17 @@ test('lema completo centrado en la primera línea y firma presentes', () => {
   assert.ok(html.includes('© 2026 Pedro Sordo Martínez'));
 });
 
-test('los scripts de js/ son sintácticamente válidos', () => {
-  const files = walk('js').filter((f) => f.endsWith('.js'));
+test('los archivos JS son sintácticamente válidos (node --check)', () => {
+  const files = [...walk('js'), ...walk('tools'), ...walk('tests')].filter((f) => f.endsWith('.js'));
   assert.ok(files.length > 0);
-  for (const f of files) assert.doesNotThrow(() => new vm.Script(read(f), { filename: f }), f);
+  for (const f of files) {
+    assert.doesNotThrow(() => execFileSync(process.execPath, ['--check', path.join(root, f)], { stdio: 'pipe' }), f);
+  }
+});
+
+test('el núcleo (js/core, js/analysis) no usa DOM ni Math.random', () => {
+  for (const f of [...walk('js/core'), ...walk('js/analysis')]) {
+    const src = read(f).replace(/\/\/.*|\/\*[\s\S]*?\*\//g, '');
+    assert.ok(!/\b(document|window|Math\.random)\b/.test(src), `${f} usa DOM o Math.random`);
+  }
 });
