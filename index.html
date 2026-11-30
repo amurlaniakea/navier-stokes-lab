@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Túnel de viento 2D · Navier-Stokes (0-deps)</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header><h1>TÚNEL DE VIENTO 2D</h1><span>Navier-Stokes incompresible · Stam · 0-deps</span></header>
+<main>
+  <canvas id="cv" width="1024" height="512"></canvas>
+  <aside>
+    <section>
+      <h2>Física</h2>
+      <label>Viscosidad <output></output><input type="range" data-p="visc" min="0" max="0.01" step="0.0001" value="0.0002"></label>
+      <label>Flujo de entrada <output></output><input type="range" data-p="inflow" min="0" max="6" step="0.1" value="3"></label>
+      <label>Disipación densidad <output></output><input type="range" data-p="diss" min="0" max="0.05" step="0.001" value="0.004"></label>
+      <label>Paso de tiempo dt <output></output><input type="range" data-p="dt" min="0.1" max="1" step="0.05" value="0.5"></label>
+    </section>
+    <section>
+      <h2>Visualización</h2>
+      <label><input type="radio" name="view" value="dens" checked> densidad</label>
+      <label><input type="radio" name="view" value="vort"> vorticidad</label>
+      <label><input type="radio" name="view" value="vec"> vectores</label>
+      <label><input type="radio" name="view" value="stream"> líneas de corriente (neón)</label>
+    </section>
+    <section>
+      <h2>Ratón</h2>
+      <label><input type="radio" name="tool" value="inject" checked> inyectar fuerza + densidad</label>
+      <label><input type="radio" name="tool" value="paint"> pintar obstáculo</label>
+      <label><input type="radio" name="tool" value="erase"> borrar obstáculo</label>
+      <div class="btns"><button id="pause">pausa</button><button id="reset">reiniciar</button></div>
+    </section>
+  </aside>
+</main>
+<script src="js/app.js"></script>
+</body>
+</html>
