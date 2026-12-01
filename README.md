@@ -1,5 +1,7 @@
 # navier-stokes-lab
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24697037.svg)](https://doi.org/10.5281/zenodo.24697037)
+
 **Demo:** https://amurlaniakea.github.io/navier-stokes-lab/ · **Licencia:** AGPL-3.0-or-later
 
 > «Tecnósfera al servicio de la Biósfera.» — «La Paz Es El Camino.»
@@ -51,9 +53,24 @@ Laboratoire pédagogique et interactif de **mécanique des fluides 2D** : une so
 
 **Limites (v0.1) :** modèle 2D sur grille grossière ; l'advection semi-lagrangienne ajoute de la viscosité numérique, donc le Reynolds effectif est inférieur au Reynolds nominal ; pas encore de validation contre des solutions analytiques ou des benchmarks.
 
-## Cómo citar
+## Cómo citar / How to cite / Citer
 
-Consulta `CITATION.cff` (GitHub muestra el botón «Cite this repository»). El DOI de Zenodo se añadirá tras la primera release.
+- **ES:** consulta `CITATION.cff` (GitHub muestra el botón «Cite this repository»). DOI de la versión v0.1.1: [10.5281/zenodo.24697037](https://doi.org/10.5281/zenodo.24697037).
+- **EN:** see `CITATION.cff` (GitHub shows a "Cite this repository" button). DOI of version v0.1.1: [10.5281/zenodo.24697037](https://doi.org/10.5281/zenodo.24697037).
+- **FR :** voir `CITATION.cff` (GitHub affiche un bouton « Cite this repository »). DOI de la version v0.1.1 : [10.5281/zenodo.24697037](https://doi.org/10.5281/zenodo.24697037).
+
+```bibtex
+@software{sordo_martinez_navier_stokes_lab_2026,
+  author    = {Sordo Martínez, Pedro},
+  title     = {navier-stokes-lab},
+  year      = {2026},
+  version   = {v0.1.1},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24697037},
+  url       = {https://doi.org/10.5281/zenodo.24697037},
+  license   = {AGPL-3.0-or-later}
+}
+```
 
 ## Licencia
 

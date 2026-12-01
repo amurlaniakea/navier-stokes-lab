@@ -3,7 +3,9 @@ message: "Si usas este software, cítalo con estos metadatos. / If you use this 
 title: "navier-stokes-lab"
 abstract: "Laboratorio didáctico y visual 0-deps (HTML/CSS/JS planos) que resuelve numéricamente Navier-Stokes 2D incompresible con el método semi-lagrangiano de Stam: túnel de viento digital y vórtices de Von Kármán."
 type: software
-version: 0.1.0
+version: 0.1.1
+doi: 10.5281/zenodo.24697037
+date-released: "2026-11-30"
 authors:
   - family-names: "Sordo Martínez"
     given-names: "Pedro"

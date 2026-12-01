@@ -1,6 +1,6 @@
 {
   "name": "navier-stokes-lab",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Laboratorio didáctico 0-deps de Navier-Stokes 2D: túnel de viento digital y vórtices de Von Kármán",
   "private": true,
   "type": "module",

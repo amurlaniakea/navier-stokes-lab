@@ -72,3 +72,14 @@ test('el núcleo (js/core, js/analysis) no usa DOM ni Math.random', () => {
     assert.ok(!/\b(document|window|Math\.random)\b/.test(src), `${f} usa DOM o Math.random`);
   }
 });
+
+test('DOI y versión coherentes entre CITATION.cff, README y package.json', () => {
+  const cff = read('CITATION.cff'), readme = read('README.md'), pkg = JSON.parse(read('package.json'));
+  const doi = cff.match(/^doi: (10\.5281\/zenodo\.\d+)$/m)?.[1];
+  assert.ok(doi, 'CITATION.cff debe tener doi: 10.5281/zenodo.N');
+  assert.ok(readme.includes(`https://doi.org/${doi}`), 'el README enlaza el mismo DOI');
+  assert.ok(readme.includes(`zenodo.org/badge/DOI/${doi}.svg`), 'insignia con el mismo DOI');
+  assert.ok(readme.includes(`doi       = {${doi}}`), 'BibTeX con el mismo DOI');
+  assert.equal(cff.match(/^version: (.+)$/m)?.[1], pkg.version, 'versión de CITATION.cff = package.json');
+  assert.ok(readme.includes('author    = {Sordo Martínez, Pedro}'), 'apellido en UTF-8 en el BibTeX');
+});
