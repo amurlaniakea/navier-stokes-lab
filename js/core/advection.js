@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Interpolación bilineal con recorte al interior del dominio.
+// Interpolación bilineal. En direcciones no periódicas se recorta al interior del dominio;
+// en las periódicas la posición da la vuelta (las celdas fantasma contienen la imagen periódica).
 export function sample(g, f, x, y) {
   const { nx, ny, W } = g;
-  x = Math.min(Math.max(x, 0.5), nx + 0.5);
-  y = Math.min(Math.max(y, 0.5), ny + 0.5);
+  x = g.wrapX ? ((x - 0.5) % nx + nx) % nx + 0.5 : Math.min(Math.max(x, 0.5), nx + 0.5);
+  y = g.wrapY ? ((y - 0.5) % ny + ny) % ny + 0.5 : Math.min(Math.max(y, 0.5), ny + 0.5);
   const i0 = x | 0, j0 = y | 0, s1 = x - i0, t1 = y - j0, c = i0 + W * j0;
   return (1 - s1) * ((1 - t1) * f[c] + t1 * f[c + W]) + s1 * ((1 - t1) * f[c + 1] + t1 * f[c + 1 + W]);
 }

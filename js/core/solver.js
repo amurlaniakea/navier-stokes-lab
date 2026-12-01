@@ -13,7 +13,7 @@
  * Nota honesta: la advección semi-lagrangiana añade viscosidad NUMÉRICA además de la del slider.
  * ===================================================================== */
 import { makeGrid } from './grid.js';
-import { setBnd } from './boundary.js';
+import { makeBoundary, BOUNDARIES } from './boundary.js';
 import { advect } from './advection.js';
 import { project as projectField } from './pressure.js';
 import { paintCircle as paintCircleMask } from './geometry.js';
@@ -22,14 +22,15 @@ import { mulberry32 } from './rng.js';
 export const DEFAULT_PARAMS = { visc: 0.0002, inflow: 3, diss: 0.004, dt: 0.35 };
 const DIFFUSE_ITERS = 20, PROJECT_ITERS = 40;
 
-export function createSolver({ nx = 128, ny = 64, seed = 1, params = {} } = {}) {
-  const g = makeGrid(nx, ny), { size, W } = g;
+export function createSolver({ nx = 128, ny = 64, seed = 1, params = {}, boundary = 'tunnel' } = {}) {
+  if (!BOUNDARIES.includes(boundary)) throw new Error('contorno desconocido: ' + boundary);
+  const g = makeGrid(nx, ny, { wrapX: boundary === 'periodic' || boundary === 'couette', wrapY: boundary === 'periodic' }), { size, W } = g;
   const prm = { ...DEFAULT_PARAMS, ...params };
   const f32 = () => new Float32Array(size);
   const st = { u: f32(), v: f32(), p: f32(), dens: f32(), solid: new Uint8Array(size) };
   const u0 = f32(), v0 = f32(), dens0 = f32(), div = f32();
   let solidVersion = 0;
-  const bnd = (b, x) => setBnd(g, prm.inflow, b, x);
+  const bnd = makeBoundary(g, boundary, prm);
 
   function enforceSolid() {                               // no-deslizamiento: velocidad 0 y sin humo en el obstáculo
     const { u, v, dens, solid } = st;
@@ -66,7 +67,7 @@ export function createSolver({ nx = 128, ny = 64, seed = 1, params = {} } = {}) 
   // ---- Un paso completo: addInflow -> diffuse -> advect -> project ----
   function step() {
     const { u, v, dens } = st;
-    addInflow();
+    if (boundary === 'tunnel') addInflow();                // solo el túnel fuerza una entrada
     u0.set(u); v0.set(v);
     diffuse(1, u, u0); diffuse(2, v, v0);
     u0.set(u); v0.set(v);
@@ -83,15 +84,25 @@ export function createSolver({ nx = 128, ny = 64, seed = 1, params = {} } = {}) 
 
   function paintCircle(cx, cy, r, val) { paintCircleMask(g, st.solid, cx, cy, r, val); solidVersion++; }
 
-  // Estado inicial: cilindro + perturbación mínima (con semilla) para romper la simetría.
+  // Estado inicial. Túnel: cilindro + perturbación mínima (con semilla) para romper la simetría.
+  // Otros contornos: fluido en reposo (y se puede imponer un campo con initField).
   function reset(newSeed = seed) {
     const rng = mulberry32(newSeed);
     for (const f of [st.u, st.v, u0, v0, st.dens, dens0, st.p, div]) f.fill(0);
-    st.solid.fill(0); paintCircle(nx * 0.25, ny / 2, 6, 1);
-    for (let k = 0; k < size; k++) { st.u[k] = prm.inflow; st.v[k] = (rng() - 0.5) * 0.02; }
-    enforceSolid();
+    st.solid.fill(0);
+    if (boundary === 'tunnel') {
+      paintCircle(nx * 0.25, ny / 2, 6, 1);
+      for (let k = 0; k < size; k++) { st.u[k] = prm.inflow; st.v[k] = (rng() - 0.5) * 0.02; }
+      enforceSolid();
+    } else { bnd(1, st.u); bnd(2, st.v); bnd(0, st.dens); }
+  }
+
+  // Impone la velocidad inicial fn(x, y) -> [u, v] en los centros de celda (x = i - 0.5, y = j - 0.5).
+  function initField(fn) {
+    for (let j = 1; j <= ny; j++) for (let i = 1; i <= nx; i++) { const [uu, vv] = fn(i - 0.5, j - 0.5); st.u[i + W * j] = uu; st.v[i + W * j] = vv; }
+    bnd(1, st.u); bnd(2, st.v); enforceSolid();
   }
 
   reset();
-  return { grid: g, params: prm, state: st, step, reset, paintCircle, get solidVersion() { return solidVersion; } };
+  return { grid: g, params: prm, boundary, state: st, step, reset, initField, paintCircle, get solidVersion() { return solidVersion; } };
 }
