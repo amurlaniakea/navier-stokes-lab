@@ -1,0 +1,75 @@
+// SPDX-FileCopyrightText: 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Dictionnaire français. Mêmes clés et marqueurs que es.js (vérifiés par tests/i18n.test.js).
+export default {
+  'title': 'Soufflerie 2D · Navier-Stokes (0 dépendance)',
+  'head.title': 'SOUFFLERIE 2D',
+  'subtitle': 'Navier-Stokes incompressible · Stam · 0 dépendance',
+  'panel.btn': 'panneau (P)',
+  'panel.btn.title': 'Afficher/masquer le panneau (touche P)',
+  'lang.aria': 'Langue',
+  'panel.aria': 'Panneau de contrôle',
+  'canvas.aria': 'Simulation de la soufflerie',
+  'notes.aria': 'Notes pédagogiques',
+  'notes.h': 'Notes pédagogiques',
+  'sec.phys': 'Physique',
+  'sec.view': 'Visualisation',
+  'sec.mouse': 'Souris',
+  'sec.sim': 'Simulation',
+  'sec.export': 'Exporter',
+  'phys.visc': 'Viscosité',
+  'phys.inflow': "Vitesse d'entrée U",
+  'phys.diss': 'Dissipation de la fumée',
+  'phys.dt': 'Pas de temps Δt',
+  'view.dens': 'densité (fumée)',
+  'view.vort': 'vorticité',
+  'view.vec': 'vecteurs',
+  'view.stream': 'lignes de courant',
+  'view.palette': 'Palette de couleurs',
+  'view.gain': 'Gain visuel (non physique)',
+  'view.glow': 'lueur néon sur les lignes de courant',
+  'tool.inject': 'injecter force + fumée',
+  'tool.paint': 'peindre un obstacle',
+  'tool.erase': 'effacer un obstacle',
+  'btn.pause': 'pause',
+  'btn.resume': 'reprendre',
+  'btn.reset': 'réinitialiser',
+  'exp.png': 'image (PNG)',
+  'exp.csv': 'données du champ (CSV)',
+  'exp.json': 'configuration (JSON)',
+  'pal.cian': 'Néon cyan',
+  'pal.verde': 'Vert quantique',
+  'pal.magenta': 'Magenta',
+  'pal.ambar': 'Ambre',
+  'pal.hielo': 'Glace',
+  'pal.viridis': 'Viridis (daltonisme)',
+  'pal.inferno': 'Inferno (chaleur)',
+  'status': 'Re nominal (D={d} cellules) : {re} · U·Δt = {udt} cellules/pas · |u|max·Δt = {umax} cellules/pas',
+  'csv.1': '# navier-stokes-lab : instantané du champ (unités sans dimension : cellules et pas de temps)',
+  'csv.2': '# config : {cfg} · grille {nx}x{ny} · graine {seed}',
+  'csv.3': '# u,v = vitesse (cellules par unité de temps) ; p = pression de la dernière projection (relative, non calibrée) ;',
+  'csv.4': '# dens = fumée traceur passif (0..1, pas une grandeur physique) ; solid = 1 si la cellule est un obstacle',
+  'n1.s': 'Que voyez-vous ?',
+  'n1.b': "<p>Une soufflerie numérique 2D : l'air entre par la gauche et rencontre un obstacle (un cylindre, vu de côté). La <b>fumée</b> est un traceur qui se déplace avec le fluide sans le modifier ; la <b>vorticité</b> mesure à quel point le fluide tourne en chaque point (deux couleurs = deux sens de rotation) ; les <b>lignes de courant</b> sont des courbes qui, à chaque instant, suivent la direction de la vitesse. Le curseur agit comme un objet qui pousse le fluide.</p>",
+  'n2.s': 'Les équations (niveau universitaire)',
+  'n2.b': `<pre class="eq">Navier–Stokes incompressible (2D) :
+  ∂u/∂t + (u·∇)u = −(1/ρ)∇p + ν∇²u + f
+  ∇·u = 0                    (conservation de la masse)
+
+Reynolds :  Re = U·D / ν</pre>
+    <p>u = (u, v) est la vitesse, p la pression, ρ la densité, ν la viscosité cinématique, f les forces extérieures, U la vitesse d'entrée et D le diamètre de l'obstacle.</p>`,
+  'n3.s': 'Comment c\'est résolu : les 4 phases de la boucle',
+  'n3.b': `<pre class="eq">1) addInflow : impose u = U à l'entrée               (force f / condition aux limites)
+2) diffuse   : (I − νΔt∇²) u₁ = uⁿ                 (implicite, Gauss–Seidel, 20 itérations)
+3) advect    : u₂(x) = u₁(x − Δt·u₁(x))            (semi-lagrangien, interpolation bilinéaire)
+4) project   : ∇²p = ∇·u₂ ;  uⁿ⁺¹ = u₂ − ∇p       (Helmholtz–Hodge, 40 itérations)</pre>
+    <p>La projection est ce qui rend ∇·u ≈ 0 : sans elle, le fluide « créerait » ou « détruirait » de la masse. Le résidu n'est pas exactement nul et il est plus grand sur le bord en escalier de l'obstacle (mesuré dans ce simulateur). Les cellules d'obstacle ont une vitesse nulle (non-glissement). Méthode de Jos Stam, <i>Stable Fluids</i> (1999).</p>`,
+  'n4.s': 'Nombre de Reynolds : ce que cela signifie ici',
+  'n4.b': "<p>Re = U·D/ν compare l'inertie à la viscosité : à Re faible l'écoulement est ordonné ; en l'augmentant apparaissent des sillages avec tourbillons. La barre d'état affiche le <b>Re nominal</b>, calculé avec vos curseurs. Ce n'est <b>pas le Re effectif</b> : le schéma semi-lagrangien ajoute une viscosité numérique que ce simulateur ne mesure pas encore ; le Re réel est donc plus faible.</p>",
+  'n5.s': 'Limites du modèle (honnêteté scientifique)',
+  'n5.b': "<p>C'est un modèle 2D incompressible sur une grille grossière (128×64) avec des obstacles en escalier ; il n'y a pas de turbulence 3D. La zone d'entrée est forcée à la vitesse U et l'obstacle occupe ≈ 19 % de la hauteur du domaine, ce qui conditionne le sillage. Mesure interne du 30-11-2026 (sans navigateur, graine fixe) : avec Δt = 0,5 et U = 3, aucun détachement tourbillonnaire soutenu n'a été observé près du cylindre ; avec U·Δt ≈ 1, une oscillation transversale croît vers l'aval et, près du bord droit, peut se mêler aux effets de la condition de sortie. Il n'est pas encore validé contre des solutions analytiques ni des benchmarks.</p>",
+  'n6.s': 'Trois expériences pour la classe',
+  'n6.b': "<ol><li>Augmentez la vitesse d'entrée de 1 à 5 et alternez entre fumée et vorticité. Qu'est-ce qui change dans le sillage et qu'est-ce qui ne change pas ?</li><li>Peignez un nouvel obstacle près de l'entrée. Où l'écoulement est-il dévié ? Est-ce ce que vous attendiez ?</li><li>Faites varier Δt de 0,1 à 1 en gardant le reste. Pourquoi la netteté de la fumée change-t-elle si « la physique » est la même ? (Indice : le schéma numérique diffuse.)</li></ol>",
+  'n7.s': 'Contenu des fichiers exportés',
+  'n7.b': "<p><b>PNG</b> : la vue actuelle. <b>CSV</b> : une ligne par cellule avec i, j, u, v, p, dens et solid, et des commentaires initiaux (#) avec la configuration ; les unités sont sans dimension (cellules et pas de temps), la pression est celle de la dernière projection (relative, non calibrée) et la fumée n'est pas une grandeur physique. <b>JSON</b> : paramètres, vue et palette pour reproduire l'expérience.</p>",
+};

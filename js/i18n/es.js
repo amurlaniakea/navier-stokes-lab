@@ -1,0 +1,75 @@
+// SPDX-FileCopyrightText: 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Diccionario en español (idioma base: el HTML estático coincide con estas cadenas).
+export default {
+  'title': 'Túnel de viento 2D · Navier-Stokes (0-deps)',
+  'head.title': 'TÚNEL DE VIENTO 2D',
+  'subtitle': 'Navier-Stokes incompresible · Stam · 0-deps',
+  'panel.btn': 'panel (P)',
+  'panel.btn.title': 'Mostrar/ocultar panel (tecla P)',
+  'lang.aria': 'Idioma',
+  'panel.aria': 'Panel de control',
+  'canvas.aria': 'Simulación del túnel de viento',
+  'notes.aria': 'Notas didácticas',
+  'notes.h': 'Notas didácticas',
+  'sec.phys': 'Física',
+  'sec.view': 'Visualización',
+  'sec.mouse': 'Ratón',
+  'sec.sim': 'Simulación',
+  'sec.export': 'Exportar',
+  'phys.visc': 'Viscosidad',
+  'phys.inflow': 'Flujo de entrada U',
+  'phys.diss': 'Disipación del humo',
+  'phys.dt': 'Paso de tiempo Δt',
+  'view.dens': 'densidad (humo)',
+  'view.vort': 'vorticidad',
+  'view.vec': 'vectores',
+  'view.stream': 'líneas de corriente',
+  'view.palette': 'Paleta de color',
+  'view.gain': 'Ganancia visual (no es física)',
+  'view.glow': 'brillo neón en líneas de corriente',
+  'tool.inject': 'inyectar fuerza + humo',
+  'tool.paint': 'pintar obstáculo',
+  'tool.erase': 'borrar obstáculo',
+  'btn.pause': 'pausa',
+  'btn.resume': 'continuar',
+  'btn.reset': 'reiniciar',
+  'exp.png': 'imagen (PNG)',
+  'exp.csv': 'datos del campo (CSV)',
+  'exp.json': 'configuración (JSON)',
+  'pal.cian': 'Neón cian',
+  'pal.verde': 'Verde cuántico',
+  'pal.magenta': 'Magenta',
+  'pal.ambar': 'Ámbar',
+  'pal.hielo': 'Hielo',
+  'pal.viridis': 'Viridis (daltonismo)',
+  'pal.inferno': 'Inferno (calor)',
+  'status': 'Re nominal (D={d} celdas): {re} · U·Δt = {udt} celdas/paso · |u|máx·Δt = {umax} celdas/paso',
+  'csv.1': '# navier-stokes-lab: instantánea del campo (unidades adimensionales: celdas y pasos de tiempo)',
+  'csv.2': '# config: {cfg} · rejilla {nx}x{ny} · semilla {seed}',
+  'csv.3': '# u,v = velocidad (celdas por unidad de tiempo); p = presión de la última proyección (relativa, no calibrada);',
+  'csv.4': '# dens = humo trazador pasivo (0..1, no es una magnitud física); solid = 1 si la celda es obstáculo',
+  'n1.s': '¿Qué estás viendo?',
+  'n1.b': '<p>Un túnel de viento digital en 2D: el aire entra por la izquierda y se encuentra con un obstáculo (un cilindro, visto de lado). El <b>humo</b> es un trazador que se mueve con el fluido pero no lo cambia; la <b>vorticidad</b> mide cuánto gira el fluido en cada punto (dos colores = dos sentidos de giro); las <b>líneas de corriente</b> son curvas que, en cada instante, siguen la dirección de la velocidad. El cursor funciona como un objeto que empuja el fluido.</p>',
+  'n2.s': 'Las ecuaciones (nivel universitario)',
+  'n2.b': `<pre class="eq">Navier–Stokes incompresible (2D):
+  ∂u/∂t + (u·∇)u = −(1/ρ)∇p + ν∇²u + f
+  ∇·u = 0                    (conservación de la masa)
+
+Reynolds:  Re = U·D / ν</pre>
+    <p>u = (u, v) es la velocidad, p la presión, ρ la densidad, ν la viscosidad cinemática, f las fuerzas externas, U la velocidad de entrada y D el diámetro del obstáculo.</p>`,
+  'n3.s': 'Cómo se resuelve: las 4 fases del bucle',
+  'n3.b': `<pre class="eq">1) addInflow : impone u = U en la entrada          (fuerza f / condición de contorno)
+2) diffuse   : (I − νΔt∇²) u₁ = uⁿ                 (implícito, Gauss–Seidel, 20 iteraciones)
+3) advect    : u₂(x) = u₁(x − Δt·u₁(x))            (semi-lagrangiano, interpolación bilineal)
+4) project   : ∇²p = ∇·u₂ ;  uⁿ⁺¹ = u₂ − ∇p       (Helmholtz–Hodge, 40 iteraciones)</pre>
+    <p>La proyección es la que hace que ∇·u ≈ 0: sin ella el fluido «crearía» o «destruiría» masa. El residuo no es exactamente cero y es mayor en el borde escalonado del obstáculo (medido en este simulador). Las celdas de obstáculo tienen velocidad 0 (no-deslizamiento). Método de Jos Stam, <i>Stable Fluids</i> (1999).</p>`,
+  'n4.s': 'Número de Reynolds: qué significa aquí',
+  'n4.b': '<p>Re = U·D/ν compara la inercia con la viscosidad: con Re bajo el flujo es ordenado; al subirlo aparecen estelas con vórtices. La barra de estado muestra el <b>Re nominal</b>, calculado con tus sliders. <b>No es el Re efectivo</b>: el esquema semi-lagrangiano añade viscosidad numérica que este simulador todavía no mide, así que el Re real es menor.</p>',
+  'n5.s': 'Límites del modelo (honestidad científica)',
+  'n5.b': '<p>Es un modelo 2D incompresible en una rejilla gruesa (128×64) con obstáculos en escalera; no hay turbulencia 3D. La zona de entrada se fuerza a velocidad U y el obstáculo ocupa ≈19 % del alto del dominio, lo que condiciona la estela. Medición interna del 30-11-2026 (sin navegador, semilla fija): con Δt = 0,5 y U = 3 no se observó desprendimiento sostenido de vórtices junto al cilindro; con U·Δt ≈ 1 una oscilación transversal crece aguas abajo y, cerca del borde derecho, puede mezclarse con efectos de la condición de salida. Aún no está validado contra soluciones analíticas ni benchmarks.</p>',
+  'n6.s': 'Tres experimentos para clase',
+  'n6.b': '<ol><li>Sube el flujo de entrada de 1 a 5 y cambia entre humo y vorticidad. ¿Qué cambia en la estela y qué no?</li><li>Pinta un obstáculo nuevo cerca de la entrada. ¿Dónde se desvía el flujo? ¿Se parece a lo que esperabas?</li><li>Cambia Δt de 0,1 a 1 manteniendo todo lo demás. ¿Por qué cambia la nitidez del humo si «la física» es la misma? (Pista: el esquema numérico difunde.)</li></ol>',
+  'n7.s': 'Qué contienen los archivos exportados',
+  'n7.b': '<p><b>PNG</b>: la vista actual. <b>CSV</b>: una fila por celda con i, j, u, v, p, dens y solid, y comentarios iniciales (#) con la configuración; las unidades son adimensionales (celdas y pasos de tiempo), la presión es la de la última proyección (relativa, no calibrada) y el humo no es una magnitud física. <b>JSON</b>: parámetros, vista y paleta para repetir el experimento.</p>',
+};

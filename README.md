@@ -14,6 +14,7 @@ Laboratorio didáctico e interactivo de **mecánica de fluidos 2D**: un túnel d
 - Vistas: densidad, vorticidad, vectores y líneas de corriente con brillo neón.
 - Ratón: inyectar fuerza y humo, pintar o borrar obstáculos.
 - Panel plegable a la izquierda, paletas de color (incluida una apta para daltonismo), notas didácticas con ecuaciones y exportación a PNG, CSV y JSON.
+- Interfaz en español, inglés y francés con selector de idioma (también por URL: `?lang=en`, `?lang=fr`).
 
 **Ejecutar en local**
 
@@ -35,6 +36,7 @@ Interactive, educational **2D fluid mechanics** lab: a digital wind tunnel that 
 - Views: density, vorticity, vectors and neon-glow streamlines.
 - Mouse: inject force and smoke, paint or erase obstacles.
 - Collapsible left panel, colour palettes (including a colour-blind friendly one), didactic notes with equations, and export to PNG, CSV and JSON.
+- Interface in Spanish, English and French with a language selector (also via URL: `?lang=en`, `?lang=fr`).
 
 **Run locally:** `python3 -m http.server 8000` then open `http://localhost:8000`; tests with `node --test tests/*.test.js`. The code uses ES modules, so it must be served over HTTP (double-clicking `index.html` will not work); the physics core (`js/core/`) has no DOM and is tested in Node.
 
@@ -48,6 +50,7 @@ Laboratoire pédagogique et interactif de **mécanique des fluides 2D** : une so
 - Vues : densité, vorticité, vecteurs et lignes de courant avec lueur néon.
 - Souris : injecter force et fumée, peindre ou effacer des obstacles.
 - Panneau repliable à gauche, palettes de couleurs (dont une adaptée au daltonisme), notes pédagogiques avec équations et export PNG, CSV et JSON.
+- Interface en espagnol, anglais et français avec sélecteur de langue (aussi par URL : `?lang=en`, `?lang=fr`).
 
 **Exécuter en local :** `python3 -m http.server 8000` puis ouvrir `http://localhost:8000` ; tests : `node --test tests/*.test.js`. Le code utilise des modules ES : il faut le servir en HTTP (un double-clic sur `index.html` ne marche pas) ; le noyau physique (`js/core/`) n'utilise pas le DOM et est testé sous Node.
 

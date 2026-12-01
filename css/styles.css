@@ -10,7 +10,9 @@ body{margin:0;background:var(--bg);color:var(--fg);
 header{display:flex;gap:16px;align-items:baseline;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
 h1{margin:0;font-size:14px;font-weight:400;letter-spacing:.2em;color:var(--neon)}
 header span{opacity:.5}
-header button{margin-left:auto;flex:0 0 auto;padding:4px 10px}
+.hdr-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+header select{width:auto;margin:0;padding:3px 6px}
+header button{flex:0 0 auto;padding:4px 10px}
 .layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:12px;padding:12px;align-items:start}
 body.panel-off .layout{grid-template-columns:minmax(0,1fr)}
 body.panel-off #panel{display:none}

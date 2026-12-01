@@ -1,0 +1,75 @@
+// SPDX-FileCopyrightText: 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com>
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// English dictionary. Same keys and placeholders as es.js (checked by tests/i18n.test.js).
+export default {
+  'title': 'Wind tunnel 2D · Navier-Stokes (0-deps)',
+  'head.title': 'WIND TUNNEL 2D',
+  'subtitle': 'Incompressible Navier-Stokes · Stam · 0-deps',
+  'panel.btn': 'panel (P)',
+  'panel.btn.title': 'Show/hide panel (P key)',
+  'lang.aria': 'Language',
+  'panel.aria': 'Control panel',
+  'canvas.aria': 'Wind tunnel simulation',
+  'notes.aria': 'Didactic notes',
+  'notes.h': 'Didactic notes',
+  'sec.phys': 'Physics',
+  'sec.view': 'Display',
+  'sec.mouse': 'Mouse',
+  'sec.sim': 'Simulation',
+  'sec.export': 'Export',
+  'phys.visc': 'Viscosity',
+  'phys.inflow': 'Inflow speed U',
+  'phys.diss': 'Smoke dissipation',
+  'phys.dt': 'Time step Δt',
+  'view.dens': 'density (smoke)',
+  'view.vort': 'vorticity',
+  'view.vec': 'vectors',
+  'view.stream': 'streamlines',
+  'view.palette': 'Colour palette',
+  'view.gain': 'Visual gain (not physics)',
+  'view.glow': 'neon glow on streamlines',
+  'tool.inject': 'inject force + smoke',
+  'tool.paint': 'paint obstacle',
+  'tool.erase': 'erase obstacle',
+  'btn.pause': 'pause',
+  'btn.resume': 'resume',
+  'btn.reset': 'reset',
+  'exp.png': 'image (PNG)',
+  'exp.csv': 'field data (CSV)',
+  'exp.json': 'configuration (JSON)',
+  'pal.cian': 'Neon cyan',
+  'pal.verde': 'Quantum green',
+  'pal.magenta': 'Magenta',
+  'pal.ambar': 'Amber',
+  'pal.hielo': 'Ice',
+  'pal.viridis': 'Viridis (colour-blind friendly)',
+  'pal.inferno': 'Inferno (heat)',
+  'status': 'Nominal Re (D={d} cells): {re} · U·Δt = {udt} cells/step · |u|max·Δt = {umax} cells/step',
+  'csv.1': '# navier-stokes-lab: field snapshot (dimensionless units: cells and time steps)',
+  'csv.2': '# config: {cfg} · grid {nx}x{ny} · seed {seed}',
+  'csv.3': '# u,v = velocity (cells per time unit); p = pressure from the last projection (relative, uncalibrated);',
+  'csv.4': '# dens = passive tracer smoke (0..1, not a physical quantity); solid = 1 if the cell is an obstacle',
+  'n1.s': 'What are you looking at?',
+  'n1.b': '<p>A 2D digital wind tunnel: air enters from the left and meets an obstacle (a cylinder, seen from the side). The <b>smoke</b> is a tracer that moves with the fluid without changing it; <b>vorticity</b> measures how much the fluid spins at each point (two colours = two senses of rotation); <b>streamlines</b> are curves that, at each instant, follow the direction of the velocity. The cursor acts as an object that pushes the fluid.</p>',
+  'n2.s': 'The equations (university level)',
+  'n2.b': `<pre class="eq">Incompressible Navier–Stokes (2D):
+  ∂u/∂t + (u·∇)u = −(1/ρ)∇p + ν∇²u + f
+  ∇·u = 0                    (mass conservation)
+
+Reynolds:  Re = U·D / ν</pre>
+    <p>u = (u, v) is the velocity, p the pressure, ρ the density, ν the kinematic viscosity, f external forces, U the inflow speed and D the obstacle diameter.</p>`,
+  'n3.s': 'How it is solved: the 4 phases of the loop',
+  'n3.b': `<pre class="eq">1) addInflow : imposes u = U at the inlet            (force f / boundary condition)
+2) diffuse   : (I − νΔt∇²) u₁ = uⁿ                 (implicit, Gauss–Seidel, 20 iterations)
+3) advect    : u₂(x) = u₁(x − Δt·u₁(x))            (semi-Lagrangian, bilinear interpolation)
+4) project   : ∇²p = ∇·u₂ ;  uⁿ⁺¹ = u₂ − ∇p       (Helmholtz–Hodge, 40 iterations)</pre>
+    <p>The projection is what makes ∇·u ≈ 0: without it the fluid would "create" or "destroy" mass. The residual is not exactly zero and is larger at the staircase edge of the obstacle (measured in this simulator). Obstacle cells have zero velocity (no-slip). Method by Jos Stam, <i>Stable Fluids</i> (1999).</p>`,
+  'n4.s': 'Reynolds number: what it means here',
+  'n4.b': '<p>Re = U·D/ν compares inertia with viscosity: at low Re the flow is orderly; as it grows, wakes with vortices appear. The status bar shows the <b>nominal Re</b>, computed from your sliders. It is <b>not the effective Re</b>: the semi-Lagrangian scheme adds numerical viscosity that this simulator does not measure yet, so the real Re is lower.</p>',
+  'n5.s': 'Model limits (scientific honesty)',
+  'n5.b': '<p>This is a 2D incompressible model on a coarse grid (128×64) with staircase obstacles; there is no 3D turbulence. The inlet region is forced to speed U and the obstacle takes up ≈19 % of the domain height, which shapes the wake. Internal measurement of 2026-11-30 (no browser, fixed seed): with Δt = 0.5 and U = 3 no sustained vortex shedding was observed next to the cylinder; with U·Δt ≈ 1 a transverse oscillation grows downstream and, near the right edge, may mix with outflow-boundary effects. It has not yet been validated against analytical solutions or benchmarks.</p>',
+  'n6.s': 'Three classroom experiments',
+  'n6.b': '<ol><li>Raise the inflow speed from 1 to 5 and switch between smoke and vorticity. What changes in the wake and what does not?</li><li>Paint a new obstacle near the inlet. Where does the flow deflect? Is it what you expected?</li><li>Change Δt from 0.1 to 1 keeping everything else. Why does the smoke sharpness change if "the physics" is the same? (Hint: the numerical scheme diffuses.)</li></ol>',
+  'n7.s': 'What the exported files contain',
+  'n7.b': '<p><b>PNG</b>: the current view. <b>CSV</b>: one row per cell with i, j, u, v, p, dens and solid, plus leading comments (#) with the configuration; units are dimensionless (cells and time steps), pressure is that of the last projection (relative, uncalibrated) and smoke is not a physical quantity. <b>JSON</b>: parameters, view and palette to repeat the experiment.</p>',
+};

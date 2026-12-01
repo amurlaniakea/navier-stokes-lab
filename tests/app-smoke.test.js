@@ -31,7 +31,9 @@ const groups = {
 globalThis.document = {
   getElementById: (id) => els[id] || (els[id] = dummy(id)),
   createElement: () => dummy(), querySelectorAll: (sel) => groups[sel] || [], addEventListener() {}, body: dummy(),
+  documentElement: {}, title: '',
 };
+Object.defineProperty(globalThis, 'navigator', { value: { language: 'es-ES' }, configurable: true });
 globalThis.requestAnimationFrame = () => 0;
 URL.createObjectURL = (b) => { blobs.push(b); return 'blob:test'; };
 
@@ -69,4 +71,20 @@ test('botón reiniciar y herramientas del ratón existen', () => {
   els.reset.onclick();
   for (const r of groups['input[name=tool]']) r.onchange();
   assert.ok(els['toggle-panel'].onclick);
+});
+
+test('selector de idioma: cambia la barra de estado y el CSV a ES, EN y FR', async () => {
+  const cases = [['es', 'celdas/paso', '# config:'], ['en', 'cells/step', '# config:'], ['fr', 'cellules/pas', '# config :']];
+  for (const [lang, statusWord, csvWord] of cases) {
+    els.lang.value = lang; els.lang.onchange();
+    assert.ok(els.status.textContent.includes(statusWord), `${lang}: estado = ${els.status.textContent}`);
+    blobs.length = 0; els['exp-csv'].onclick();
+    const lines = (await blobs[0].text()).split('\n');
+    assert.ok(lines[1].startsWith(csvWord), `${lang}: ${lines[1]}`);
+    assert.equal(lines[4], 'i,j,u,v,p,dens,solid');
+  }
+  els.pause.onclick();
+  assert.equal(els.pause.textContent, 'reprendre');
+  els.pause.onclick();
+  assert.equal(els.pause.textContent, 'pause');
 });
