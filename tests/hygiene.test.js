@@ -83,3 +83,21 @@ test('DOI y versión coherentes entre CITATION.cff, README y package.json', () =
   assert.equal(cff.match(/^version: (.+)$/m)?.[1], pkg.version, 'versión de CITATION.cff = package.json');
   assert.ok(readme.includes('author    = {Sordo Martínez, Pedro}'), 'apellido en UTF-8 en el BibTeX');
 });
+
+test('README: toda ruta citada existe y la estructura aparece en cada idioma', () => {
+  const readme = read('README.md');
+  const paths = [...readme.matchAll(/`((?:js|tools|tests|css|docs)\/[\w./-]*)`/g)].map((m) => m[1]);
+  assert.ok(paths.length >= 15, `pocas rutas citadas (${paths.length})`);
+  for (const p of paths) assert.ok(fs.existsSync(path.join(root, p)), `el README cita ${p} y no existe`);
+  const sections = {
+    es: readme.split('## Español')[1]?.split('## English')[0] ?? '',
+    en: readme.split('## English')[1]?.split('## Français')[0] ?? '',
+    fr: readme.split('## Français')[1]?.split('## Cómo citar')[0] ?? '',
+  };
+  for (const [lang, sec] of Object.entries(sections)) {
+    assert.ok(sec.length > 200, `sección ${lang} no encontrada`);
+    for (const d of ['js/core/', 'js/analysis/', 'js/viz/', 'js/i18n/', 'tools/', 'tests/']) {
+      assert.ok(sec.includes('`' + d + '`'), `${lang}: falta la ruta ${d} en la estructura`);
+    }
+  }
+});
