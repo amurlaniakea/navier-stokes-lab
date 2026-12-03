@@ -127,6 +127,12 @@ Laboratoire pédagogique et interactif de **mécanique des fluides 2D** : une so
 }
 ```
 
+## 📧 Contacto
+
+- **Autor**: Pedro Sordo Martínez
+- **e-mail**: amurlaniakea@gmail.com
+- **Hugging Face**: [MagoPredator](https://huggingface.co/MagoPredator)
+
 ## Licencia
 
 AGPL-3.0-or-later. Texto completo en `LICENSE`.
