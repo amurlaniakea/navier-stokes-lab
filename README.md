@@ -6,6 +6,8 @@
 
 > «Tecnósfera al servicio de la Biósfera.» — «La Paz Es El Camino.»
 
+![Captura de pantalla de la interfaz: fondo oscuro con el campo de flujo en cian neón y ámbar — túnel de viento 2D · Navier-Stokes (0-deps)](assets/wind-tunnel-screenshot.png)
+
 ## Español
 
 Laboratorio didáctico e interactivo de **mecánica de fluidos 2D**: un túnel de viento digital que resuelve en tiempo real las ecuaciones de Navier-Stokes incompresibles con el método semi-lagrangiano estable de Jos Stam. Cero dependencias: HTML, CSS y JavaScript planos con Canvas 2D.
